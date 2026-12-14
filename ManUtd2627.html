@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Man Utd 2026-27 Survival Predictor</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#101828;--mut:#4b5768;--grid:#e5e9f0;--red:#d6281f;--blue:#2a78d6;--zone:#d6281f14;--ok:#0a7a33;--bad:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#101216;--card:#1a1a19;--ink:#f2f2f0;--mut:#b4b8c0;--grid:#31343a;--red:#e8453c;--blue:#3987e5;--zone:#e8453c1f;--ok:#4cc774;--bad:#ff7a70}}
+:root[data-theme=light]{--bg:#f6f7f9;--card:#fff;--ink:#101828;--mut:#4b5768;--grid:#e5e9f0;--red:#d6281f;--blue:#2a78d6;--zone:#d6281f14;--ok:#0a7a33;--bad:#b42318}
+:root[data-theme=dark]{--bg:#101216;--card:#1a1a19;--ink:#f2f2f0;--mut:#b4b8c0;--grid:#31343a;--red:#e8453c;--blue:#3987e5;--zone:#e8453c1f;--ok:#4cc774;--bad:#ff7a70}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:20px 14px 40px}h1{margin:0 0 4px;font-size:26px}h2{font-size:18px;margin:0 0 10px}p{margin:4px 0;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--grid);border-radius:10px;padding:14px;margin-top:14px}
+</style></head><body><main>
+<h1>Manchester United 2026-27: survive or go down?</h1>
+<p id="status">Loading results...</p>
+
+<style>.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}.tiles .card{margin:0}.big{font-size:30px;font-weight:700}
+#verdictCard{border-width:2px}.safe{border-color:var(--ok)!important}.safe .big{color:var(--ok)}.down{border-color:var(--bad)!important}.down .big{color:var(--bad)}</style>
+<div class="tiles">
+<div class="card" id="verdictCard" aria-live="polite"><p>Verdict</p><div class="big" id="verdict"></div><p id="why"></p></div>
+<div class="card"><p>Points tally</p><div class="big" id="total"></div><p id="record"></p></div>
+<div class="card"><p>Games picked</p><div class="big" id="picked"></div><p id="range"></p></div>
+<div class="card"><p>Points needed to stay up</p><div class="big"><select id="target" aria-label="Survival target" style="font:inherit"></select></div><p>Your assumption. 18th has averaged 35.2 pts since 1995-96, so 36 is the default.</p></div>
+</div>
+
+<style>.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut)}.legend i{display:inline-block;width:22px;border-top:3px solid;vertical-align:middle;margin-right:5px}
+#scroll{overflow-x:auto}svg{display:block;width:100%;min-width:640px;height:auto}svg text{fill:var(--mut);font-size:12px}#tip{min-height:22px;font-size:13px;color:var(--ink)}</style>
+<div class="card"><h2>Points by matchweek</h2>
+<div class="legend"><span><i style="border-color:var(--red)"></i>United actual</span><span><i style="border-color:var(--red);border-top-style:dashed"></i>United, your picks</span>
+<label><input type="checkbox" id="spurs" checked> <i style="border-color:var(--blue)"></i>Spurs 2025-26 (survived, 41 pts)</label>
+<span><i style="border-color:var(--ink);border-top-style:dashed"></i>Historical point of no return</span><span><i style="border-color:var(--mut);border-top-style:dotted"></i>Pace to your target</span></div>
+<div id="scroll"><svg id="chart" viewBox="0 0 1000 480" role="img" aria-label="Cumulative points by matchweek"></svg></div>
+<div id="tip">Hover or tap for a matchweek. On a phone, swipe the chart sideways.</div></div>
+
+<style>.btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}button,select{background:var(--card);color:var(--ink);border:1px solid var(--grid);border-radius:6px;padding:6px 10px;font:inherit}button{cursor:pointer}
+#fx{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:6px}.fx{display:grid;grid-template-columns:1fr auto 34px;gap:8px;align-items:center;border-bottom:1px solid var(--grid);padding:5px 0}.fx small{color:var(--mut);display:block}.fx b{text-align:right}</style>
+<div class="card"><h2>Remaining fixtures</h2>
+<div class="btns"><button data-fill="safe">Show a survival run</button><button data-fill="down">Show a relegation run</button><button data-fill="form">Current pace</button><button data-fill="clear">Clear picks</button></div>
+<p>The run buttons replace all picks with an illustrative scenario, not a forecast. The chart line follows picks in fixture order and stops at the first unpicked game.</p><div id="fx"></div></div>
+
+<style>table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--grid);padding:4px 6px;text-align:left}.tw{overflow-x:auto}</style>
+<details class="card"><summary>Data table</summary><div class="tw"><table id="tbl"></table></div></details>
+<details class="card"><summary>Sources and caveats</summary>
+<p>United results and fixtures: premierleague.com and published match results, as at the date shown at the top. This copy does not update itself. Dates and kick-offs can move.</p>
+<p>The historical line and the Spurs 2025-26 path were read by eye from a fan chart posted on Reddit (r/ManchesterUnited) and not independently verified. The line starts at matchweek 8.</p>
+<p>Verdict compares points with your target only. Goal difference, rivals' results and any points deductions are not modelled.</p><p>Unofficial fan page, not affiliated with Manchester United or the Premier League.</p></details>
+</main>
+<script>
+let played,rest,act,base,picks,saved={};
+// opponent points after 13 games, used only to order the illustrative runs
+const opp={"Arsenal":30,"Manchester City":26,"Liverpool":25,"Brighton":23,"Bournemouth":22,"Brentford":21,"Leeds United":20,"Tottenham":19,"Chelsea":19,"Newcastle":19,"Hull City":18,"Aston Villa":18,"Everton":17,"Coventry City":15,"Nottingham Forest":13,"Fulham":12,"Ipswich Town":12,"Sunderland":9,"Crystal Palace":7};
+const spursPts=[3,6,6,9,10,11,14,14,17,17,18,18,18,19,22,22,22,25,26,27,27,27,28,29,29,29,29,29,29,30,30,30,31,34,37,38,38,41];
+const floor=[null,null,null,null,null,null,null,0,1,2,3,4,5,6,7,8,9,9,9,10,11,12,12,15,16,16,17,17,18,21,22,23,23,26,26,29,30,33];
+const pv={W:3,D:1,L:0},key=m=>m.opponent+'|'+m.venue,arr=m=>[m.date,m.opponent,m.venue,m.score];
+const $=id=>document.getElementById(id);
+for(let i=30;i<=43;i++)$("target").add(new Option(i,i,i==36,i==36));
+function build(){$("fx").innerHTML="";rest.forEach((f,i)=>{const d=document.createElement("div");d.className="fx";
+d.innerHTML=`<span>${f[1]} (${f[2]})<small>MW ${i+act.length+1} · ${f[0]}</small></span><select aria-label="Result v ${f[1]}, ${f[2]}"><option value="">Pick</option><option value="W">Win (3)</option><option value="D">Draw (1)</option><option value="L">Loss (0)</option></select><b></b>`;
+d.querySelector("select").onchange=e=>{picks[i]=e.target.value;render()};$("fx").append(d)})}
+function run(P){const order=rest.map((f,i)=>[opp[f[1]]+(f[2]=="A"?6:0),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const L=rest.length;let need=Math.max(0,Math.min(3*L,P-base));const w=Math.min(L,Math.floor(need*.75/3));let d=need-3*w,W=w;while(d>L-W){d-=3;W++}
+picks=Array(L).fill("L");order.forEach((i,k)=>{if(k<W)picks[i]="W";else if(k<W+d)picks[i]="D"})}
+document.querySelectorAll("[data-fill]").forEach(b=>b.onclick=()=>{const T=+$("target").value,k=b.dataset.fill;
+if(k=="clear")picks=Array(rest.length).fill("");else run(k=="safe"?T+1:k=="down"?T-5:Math.round(base/act.length*38));render()});
+let proj=[];
+function render(){const T=+$("target").value;let t=base,n=0;const c={W:0,D:0,L:0};played.forEach(m=>{const[a,b]=m[3].split("-").map(Number);c[a>b?"W":a==b?"D":"L"]++});
+proj=picks.map(p=>{if(!p)return null;n++;c[p]++;return t+=pv[p]});
+// the line only runs while picks are consecutive from the next game
+const gap=picks.indexOf("");const line=proj.slice(0,gap<0?rest.length:gap);
+const left=rest.length-n,max=t+3*left,v=$("verdict"),card=$("verdictCard");card.className="card";
+if(t>=T){v.textContent="SAFE";card.classList.add("safe");$("why").textContent=`${t} pts meets your ${T}-point target.`}
+else if(max<T){v.textContent="RELEGATED";card.classList.add("down");$("why").textContent=left?`Even winning the rest gives only ${max}.`:`${T-t} short of your ${T}-point target.`}
+else{v.textContent="UNDECIDED";$("why").textContent=`Need ${T-t} more pts from ${left} unpicked games.`}
+$("total").textContent=t+(left?" so far":" pts");$("record").textContent=`${c.W}W ${c.D}D ${c.L}L, including your picks`;
+$("picked").textContent=n+" / "+rest.length;$("range").textContent=left?`Possible finish: ${t} to ${max} pts`:"Season complete";
+document.querySelectorAll(".fx").forEach((d,i)=>{d.querySelector("select").value=picks[i];d.querySelector("b").textContent=picks[i]?"+"+pv[picks[i]]:""});
+draw(T,line);table();rest.forEach((f,i)=>saved[f[1]+"|"+f[2]]=picks[i]);try{localStorage.setItem("mu2627v2",JSON.stringify(saved))}catch(e){}}
+let X,Y;
+function draw(T,line){const all=act.concat(line),top=Math.max(45,Math.ceil((Math.max(T,...all)+4)/5)*5);
+X=i=>40+i*(940/37);Y=v=>445-v*(430/top);let s="";
+for(let v=0;v<=top;v+=5)s+=`<line x1="40" x2="980" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="32" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+for(let i=0;i<38;i++)s+=`<text x="${X(i)}" y="462" text-anchor="middle">${i+1}</text>`;
+s+=`<text x="510" y="478" text-anchor="middle">Matchweek</text>`;
+let step=`M${X(7)} ${Y(0)}`;for(let i=8;i<38;i++)step+=`H${X(i-.5)}V${Y(floor[i])}`;step+=`H${X(37)}`;
+s+=`<path d="${step}V${Y(0)}H${X(7)}Z" fill="var(--zone)"/><path d="${step}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 4"/>`;
+s+=`<line x1="${X(0)}" y1="${Y(T/38)}" x2="${X(37)}" y2="${Y(T)}" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="2 4"/>`;
+const path=(a,o,col,dash)=>`<polyline points="${a.map((v,i)=>X(i+o)+","+Y(v)).join(" ")}" fill="none" stroke="${col}" stroke-width="2.5" ${dash?'stroke-dasharray="6 4"':''}/>`;
+const dots=(a,o,col)=>a.map((v,i)=>v==null?"":`<circle cx="${X(i+o)}" cy="${Y(v)}" r="4" fill="${col}" stroke="var(--card)" stroke-width="1.5"/>`).join("");
+if($("spurs").checked)s+=path(spursPts,0,"var(--blue)")+dots(spursPts,0,"var(--blue)");
+if(line.length)s+=path([base,...line],act.length-1,"var(--red)",1)+dots(line,act.length,"var(--red)");
+s+=path(act,0,"var(--red)")+dots(act,0,"var(--red)")+`<line id="cross" y1="15" y2="445" stroke="var(--mut)" visibility="hidden"/>`;
+$("chart").innerHTML=s}
+function hover(e){const r=$("chart").getBoundingClientRect(),i=Math.max(0,Math.min(37,Math.round(((e.clientX-r.left)/r.width*1000-40)/(940/37))));
+const c=$("cross");c.setAttribute("x1",X(i));c.setAttribute("x2",X(i));c.setAttribute("visibility","visible");
+const N=act.length,m=i<N?played[i]:rest[i-N],u=i<N?act[i]:(picks.slice(0,i-N+1).every(Boolean)?proj[i-N]:null);
+$("tip").textContent=`MW ${i+1}: ${m[1]} (${m[2]}) · United ${u??"not picked"}${i<N?"":u==null?"":" (your picks)"} · Spurs ${spursPts[i]} · No-return line ${floor[i]??"none"}`}
+$("chart").addEventListener("pointermove",hover);$("chart").addEventListener("pointerdown",hover);
+function table(){let t=base,ok=true;$("tbl").innerHTML="<tr><th>MW</th><th>Date</th><th>Opponent</th><th>Result</th><th>United pts</th><th>No-return line</th><th>Spurs 25-26</th></tr>"+
+[...played,...rest].map((m,i)=>{let res=m[3],p=act[i];if(i>=act.length){const k=picks[i-act.length];res=k?k+" (pick)":"";ok=ok&&!!k;if(k)t+=pv[k];p=ok?t:""}
+return `<tr><td>${i+1}</td><td>${m[0]}</td><td>${m[1]} (${m[2]})</td><td>${res}</td><td>${p}</td><td>${floor[i]??""}</td><td>${spursPts[i]}</td></tr>`}).join("")}
+async function load(){
+const data={"resultsTo":"13 December 2026","checked":"14 December 2026","position":null,"fixtures":[{"date":"22 Aug","opponent":"Hull City","venue":"A","score":"0-2"},{"date":"30 Aug","opponent":"Ipswich Town","venue":"H","score":"5-2"},{"date":"6 Sep","opponent":"Everton","venue":"A","score":"2-2"},{"date":"13 Sep","opponent":"Manchester City","venue":"H","score":"0-1"},{"date":"20 Sep","opponent":"Fulham","venue":"A","score":"1-1"},{"date":"10 Oct","opponent":"Tottenham","venue":"H","score":"1-1"},{"date":"18 Oct","opponent":"Leeds United","venue":"A","score":"1-1"},{"date":"25 Oct","opponent":"Bournemouth","venue":"H","score":"0-3"},{"date":"31 Oct","opponent":"Chelsea","venue":"A","score":"0-2"},{"date":"8 Nov","opponent":"Aston Villa","venue":"H","score":"4-4"},{"date":"22 Nov","opponent":"Liverpool","venue":"A","score":"0-4"},{"date":"28 Nov","opponent":"Brentford","venue":"H","score":"0-4"},{"date":"2 Dec","opponent":"Newcastle","venue":"A","score":"1-2"},{"date":"5 Dec","opponent":"Coventry City","venue":"H","score":"3-1"},{"date":"13 Dec","opponent":"Crystal Palace","venue":"A","score":"1-2"},{"date":"20 Dec","opponent":"Arsenal","venue":"A","score":null},{"date":"27 Dec","opponent":"Nottingham Forest","venue":"H","score":null},{"date":"30 Dec","opponent":"Sunderland","venue":"H","score":null},{"date":"2 Jan","opponent":"Brighton","venue":"A","score":null},{"date":"7 Jan","opponent":"Newcastle","venue":"H","score":null},{"date":"16 Jan","opponent":"Aston Villa","venue":"A","score":null},{"date":"24 Jan","opponent":"Liverpool","venue":"H","score":null},{"date":"1 Feb","opponent":"Brentford","venue":"A","score":null},{"date":"6 Feb","opponent":"Chelsea","venue":"H","score":null},{"date":"10 Feb","opponent":"Brighton","venue":"H","score":null},{"date":"20 Feb","opponent":"Nottingham Forest","venue":"A","score":null},{"date":"27 Feb","opponent":"Arsenal","venue":"H","score":null},{"date":"3 Mar","opponent":"Sunderland","venue":"A","score":null},{"date":"13 Mar","opponent":"Everton","venue":"H","score":null},{"date":"20 Mar","opponent":"Manchester City","venue":"A","score":null},{"date":"10 Apr","opponent":"Hull City","venue":"H","score":null},{"date":"17 Apr","opponent":"Ipswich Town","venue":"A","score":null},{"date":"24 Apr","opponent":"Crystal Palace","venue":"H","score":null},{"date":"1 May","opponent":"Coventry City","venue":"A","score":null},{"date":"8 May","opponent":"Bournemouth","venue":"A","score":null},{"date":"15 May","opponent":"Leeds United","venue":"H","score":null},{"date":"23 May","opponent":"Tottenham","venue":"A","score":null},{"date":"30 May","opponent":"Fulham","venue":"H","score":null}]};
+const done=data.fixtures.filter(m=>m.score),todo=data.fixtures.filter(m=>!m.score);
+played=done.map(arr);rest=todo.map(m=>[m.date,m.opponent,m.venue]);
+let t=0,w=0,d=0,gd=0;act=played.map(m=>{const[a,b]=m[3].split("-").map(Number);gd+=a-b;if(a>b)w++;else if(a==b)d++;return t+=a>b?3:a==b?1:0});base=t;
+try{saved=JSON.parse(localStorage.getItem("mu2627v2"))||{};
+const old=JSON.parse(localStorage.getItem("mu2627"));
+if(!localStorage.getItem("mu2627v2")&&Array.isArray(old))old.forEach((v,i)=>{const m=data.fixtures[i+13];if(m)saved[key(m)]=v})}catch(e){}
+picks=todo.map(m=>saved[key(m)] in pv?saved[key(m)]:"");
+$("status").textContent=`Results to ${data.resultsTo} (${act.length} played, ${t} pts, ${w}W ${d}D ${act.length-w-d}L, goal difference ${gd}${data.position?", "+data.position:""}). `+(rest.length?`Pick the other ${rest.length}.`:"Season complete.")+` Data as at ${data.checked}.`;
+build();$("target").onchange=$("spurs").onchange=render;render()}
+load().catch(e=>{$("status").textContent="Results could not be loaded. Reload the page to try again."});
+
+</script></body></html>
